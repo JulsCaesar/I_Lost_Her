@@ -1,0 +1,16 @@
+# Node
+node_modules/
+build/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log

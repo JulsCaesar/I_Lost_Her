@@ -1,0 +1,91 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Add Lost Item{% endblock %}
+
+{% block content %}
+<section class="intake-page">
+    <h1 class="intake-title">New Item Intake Form</h1>
+    <form class="intake-layout" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <section class="intake-section finder-section">
+            <h2>Finder's Information</h2>
+            <div class="intake-field">
+                <label for="{{ form.finder_name.id_for_label }}">Full Name</label>
+                {{ form.finder_name }}
+                {{ form.finder_name.errors }}
+            </div>
+            <div class="intake-field">
+                <label for="{{ form.department.id_for_label }}">Department</label>
+                {{ form.department }}
+                {{ form.department.errors }}
+            </div>
+            <div class="intake-field">
+                <label for="{{ form.year_section.id_for_label }}">Year and Section</label>
+                {{ form.year_section }}
+                {{ form.year_section.errors }}
+            </div>
+            <div class="intake-field">
+                <label for="{{ form.location_found.id_for_label }}">Location Found</label>
+                {{ form.location_found }}
+                {{ form.location_found.errors }}
+            </div>
+            <div class="intake-field">
+                <label for="{{ form.date_received.id_for_label }}">Date Received</label>
+                {{ form.date_received }}
+                {{ form.date_received.errors }}
+            </div>
+            <div class="intake-field">
+                <label for="{{ form.item_name.id_for_label }}">Item Name</label>
+                {{ form.item_name }}
+                {{ form.item_name.errors }}
+            </div>
+            <div class="intake-field">
+                <label for="{{ form.finder_photo.id_for_label }}">Upload Image</label>
+                {{ form.finder_photo }}
+                {{ form.finder_photo.errors }}
+            </div>
+        </section>
+
+        <section class="intake-section item-section">
+            <h2>Item Image Preview:</h2>
+            <div class="intake-image-preview" id="image-preview">
+                <span class="photo-placeholder"><span></span></span>
+                <img id="image-preview-file" alt="Preview of selected lost item" hidden>
+            </div>
+            <div class="intake-field description-field">
+                <label for="{{ form.item_description.id_for_label }}">Item Description</label>
+                {{ form.item_description }}
+                {{ form.item_description.errors }}
+            </div>
+            <div class="intake-submit-row">
+                <label class="consent-control" for="{{ form.consent_given.id_for_label }}">
+                    {{ form.consent_given }}
+                    <span>"I confirm consent for photography has been obtained."</span>
+                </label>
+                {{ form.consent_given.errors }}
+                <button class="primary-button" type="submit">Submit Record</button>
+            </div>
+        </section>
+    </form>
+</section>
+<script>
+    const photoInput = document.getElementById('{{ form.finder_photo.id_for_label }}');
+    const photoPreview = document.getElementById('image-preview-file');
+    const photoPlaceholder = document.querySelector('#image-preview .photo-placeholder');
+
+    photoInput.addEventListener('change', () => {
+        const [file] = photoInput.files;
+        if (!file) {
+            photoPreview.removeAttribute('src');
+            photoPreview.hidden = true;
+            photoPlaceholder.hidden = false;
+            return;
+        }
+
+        photoPreview.src = URL.createObjectURL(file);
+        photoPreview.hidden = false;
+        photoPlaceholder.hidden = true;
+    });
+</script>
+{% endblock %}

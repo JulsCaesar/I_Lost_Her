@@ -1,0 +1,70 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Lost Items Dashboard{% endblock %}
+
+{% block content %}
+<section class="topbar">
+    <form class="filters" method="get">
+        <label class="filter-control">
+            <span>Date</span>
+            <select name="sort" onchange="this.form.submit()">
+                <option value="date_desc" {% if filters.sort == 'date_desc' %}selected{% endif %}>Newest</option>
+                <option value="date_asc" {% if filters.sort == 'date_asc' %}selected{% endif %}>Oldest</option>
+            </select>
+        </label>
+        <label class="filter-control">
+            <span>Location</span>
+            <select name="sort" onchange="this.form.submit()">
+                <option value="location_asc" {% if filters.sort == 'location_asc' %}selected{% endif %}>A-Z</option>
+                <option value="location_desc" {% if filters.sort == 'location_desc' %}selected{% endif %}>Z-A</option>
+            </select>
+        </label>
+        <label class="filter-control">
+            <span>Department</span>
+            <select name="sort" onchange="this.form.submit()">
+                <option value="department_asc" {% if filters.sort == 'department_asc' %}selected{% endif %}>A-Z</option>
+                <option value="department_desc" {% if filters.sort == 'department_desc' %}selected{% endif %}>Z-A</option>
+            </select>
+        </label>
+    </form>
+
+    <form class="search-form" method="get">
+        {% if filters.status %}<input type="hidden" name="status" value="{{ filters.status }}">{% endif %}
+        {% if filters.department %}<input type="hidden" name="department" value="{{ filters.department }}">{% endif %}
+        {% if filters.location %}<input type="hidden" name="location" value="{{ filters.location }}">{% endif %}
+        {% if filters.sort %}<input type="hidden" name="sort" value="{{ filters.sort }}">{% endif %}
+        <input type="search" name="q" value="{{ filters.q }}" placeholder="Search Bar" aria-label="Search lost items">
+    </form>
+</section>
+
+<section class="item-grid" aria-label="Lost items">
+    {% for item in items %}
+        <article class="item-card">
+            <a class="item-photo" href="{% url 'item_detail' item_id=item.pk %}" aria-label="View {{ item.item_name }}">
+                {% if item.finder_photo %}
+                    <img src="{{ item.finder_photo.url }}" alt="{{ item.item_name }}">
+                {% else %}
+                    <span class="photo-placeholder"><span></span></span>
+                {% endif %}
+            </a>
+            <div class="item-card-body">
+                <div class="item-details">
+                    <p><span></span><time datetime="{{ item.date_received|date:'Y-m-d' }}">{{ item.date_received|date:'M d, Y' }}</time></p>
+                    <p><span></span>{{ item.location_found }}</p>
+                    <p><span></span>{{ item.item_name|truncatechars:35 }}</p>
+                </div>
+                <div class="item-actions">
+                    <span class="status-badge status-{{ item.status|lower }}">{{ item.status }}</span>
+                    <a class="view-button" href="{% url 'item_detail' item_id=item.pk %}">View</a>
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="empty-state">
+            <h2>No lost items found</h2>
+            <p>Try changing the filters or add a new lost item.</p>
+            <a class="primary-button" href="{% url 'add_item' %}">Add New Item</a>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}

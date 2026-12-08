@@ -1,0 +1,120 @@
+{% extends 'portal/base.html' %}
+
+{% block title %}Process Claim | {{ item.item_name|truncatechars:40 }}{% endblock %}
+
+{% block content %}
+<section class="claim-page">
+    <section class="selected-item">
+        <div class="selected-item-info">
+            <h1>Selected Item Details</h1>
+            <div class="selected-item-facts">
+                <p><strong>Date:</strong><span>{{ item.date_received|date:'M d, Y' }}</span></p>
+                <p><strong>Location:</strong><span>{{ item.location_found }}</span></p>
+                <p><strong>Finder Info:</strong><span>{{ item.finder_name }} · {{ item.department }} · {{ item.year_section }}</span></p>
+                <p><strong>Item Name:</strong><span>{{ item.item_name }}</span></p>
+                {% if item.item_description and item.item_description != item.item_name %}
+                    <p><strong>Description:</strong><span>{{ item.item_description }}</span></p>
+                {% endif %}
+                <p><strong>Status:</strong><span class="status-badge status-{{ item.status|lower }}">{{ item.status }}</span></p>
+            </div>
+        </div>
+        <div class="selected-item-photo">
+            {% if item.finder_photo %}
+                <img src="{{ item.finder_photo.url }}" alt="Found item: {{ item.item_name }}">
+            {% else %}
+                <span class="photo-placeholder"><span></span></span>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="claim-panel">
+        <h2>Process Claim</h2>
+        <form class="claim-layout" method="post" action="{% url 'process_claim' item_id=item.pk %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <div class="claimant-fields">
+                <div class="claim-field">
+                    <label for="{{ form.claimant_name.id_for_label }}">Claimant Name</label>
+                    {{ form.claimant_name }}
+                    {{ form.claimant_name.errors }}
+                </div>
+                <div class="claim-field">
+                    <label for="{{ form.claimant_id_number.id_for_label }}">Student ID No.</label>
+                    {{ form.claimant_id_number }}
+                    {{ form.claimant_id_number.errors }}
+                </div>
+                <div class="claim-field">
+                    <label for="{{ form.claimant_year_section.id_for_label }}">Year and Section</label>
+                    {{ form.claimant_year_section }}
+                    {{ form.claimant_year_section.errors }}
+                </div>
+                <div class="claim-field">
+                    <label for="{{ form.claimant_department.id_for_label }}">Department</label>
+                    {{ form.claimant_department }}
+                    {{ form.claimant_department.errors }}
+                </div>
+                <div class="claim-field">
+                    <label for="{{ form.claimant_photo.id_for_label }}">Upload Image</label>
+                    {{ form.claimant_photo }}
+                    {{ form.claimant_photo.errors }}
+                </div>
+                <div class="claim-field">
+                    <label for="{{ form.claimant_description.id_for_label }}">Claimant's Description of Item</label>
+                    {{ form.claimant_description }}
+                    {{ form.claimant_description.errors }}
+                </div>
+            </div>
+
+            <div class="claim-evidence">
+                <h3>Image Preview:</h3>
+                <div class="claim-photo-preview" id="claim-photo-preview">
+                    {% if item.claimant_photo %}
+                        <img id="claim-photo-file" src="{{ item.claimant_photo.url }}" alt="Claimant image">
+                        <span class="photo-placeholder" hidden><span></span></span>
+                    {% else %}
+                        <span class="photo-placeholder"><span></span></span>
+                        <img id="claim-photo-file" alt="Preview of uploaded claimant image" hidden>
+                    {% endif %}
+                </div>
+
+                <div class="claim-controls">
+                    <div class="claim-status">
+                        <label for="{{ form.status.id_for_label }}">Status (Claimed/Unclaimed)</label>
+                        {{ form.status }}
+                        {{ form.status.errors }}
+                    </div>
+                    <button class="primary-button" type="submit">Update &amp; Close</button>
+                </div>
+
+                <div class="verification-field">
+                    <label for="{{ form.ownership_verified.id_for_label }}">
+                        {{ form.ownership_verified }}
+                        <span>"Ownership verified by staff"</span>
+                    </label>
+                    {{ form.ownership_verified.errors }}
+                </div>
+            </div>
+        </form>
+    </section>
+</section>
+<script>
+    const claimantPhotoInput = document.getElementById('{{ form.claimant_photo.id_for_label }}');
+    const claimantPhotoPreview = document.getElementById('claim-photo-file');
+    const claimantPhotoPlaceholder = document.querySelector('#claim-photo-preview .photo-placeholder');
+
+    claimantPhotoInput.addEventListener('change', () => {
+        const [file] = claimantPhotoInput.files;
+        if (!file) {
+            claimantPhotoPreview.removeAttribute('src');
+            claimantPhotoPreview.hidden = true;
+            claimantPhotoPlaceholder.hidden = false;
+            return;
+        }
+
+        claimantPhotoPreview.src = URL.createObjectURL(file);
+        claimantPhotoPreview.hidden = false;
+        claimantPhotoPlaceholder.hidden = true;
+    });
+</script>
+{% endblock %}
