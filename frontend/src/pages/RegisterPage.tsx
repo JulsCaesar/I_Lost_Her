@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { extractApiError } from '../services/api';
 import type { FieldErrors } from '../types';
+import { getDefaultHomeRoute } from '../utils/auth';
 
 export function RegisterPage() {
   const { user, register } = useAuth();
@@ -27,7 +28,7 @@ export function RegisterPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   if (user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={getDefaultHomeRoute(user)} replace />;
   }
 
   const handleSubmit = async (e: FormEvent) => {
@@ -244,6 +245,11 @@ export function RegisterPage() {
           Already registered?{' '}
           <Link to="/login" className="font-semibold text-[#0455e2] hover:underline">
             Sign in
+          </Link>
+        </p>
+        <p className="mt-2 text-center text-xs text-slate-500">
+          <Link to="/" className="font-medium text-slate-600 hover:text-[#0455e2] hover:underline">
+            Back to Public Home
           </Link>
         </p>
       </div>

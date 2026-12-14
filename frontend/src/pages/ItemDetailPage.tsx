@@ -232,7 +232,7 @@ export function ItemDetailPage() {
     try {
       await deleteItem(item.id);
       showToast('Item deleted from inventory.', 'info');
-      navigate('/');
+      navigate('/staff');
     } catch (err) {
       showToast(extractApiError(err).message, 'error');
       setDeleting(false);
@@ -248,7 +248,7 @@ export function ItemDetailPage() {
       <div className="rounded-2xl border border-red-200 bg-white p-8 text-center">
         <p className="text-base font-semibold text-red-700">{loadError || 'Item not found.'}</p>
         <Link
-          to="/"
+          to="/staff"
           className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#0455e2] px-4 py-2 text-sm font-semibold text-white"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -262,7 +262,7 @@ export function ItemDetailPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          to="/"
+          to="/staff"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0455e2] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />

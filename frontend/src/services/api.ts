@@ -6,6 +6,14 @@ import type {
   Item,
   ItemsResponse,
   NotificationsResponse,
+  StaffClaim,
+  StudentClaim,
+  StudentDashboardResponse,
+  StudentItem,
+  StudentItemsResponse,
+  StudentLandingItem,
+  StudentNotification,
+  StudentNotificationsResponse,
   StudentVerificationStatus,
   User,
 } from '../types';
@@ -43,6 +51,13 @@ api.interceptors.request.use(async (config) => {
   }
   return config;
 });
+
+export function getApiStatusCode(error: unknown): number | null {
+  if (axios.isAxiosError(error)) {
+    return error.response?.status ?? null;
+  }
+  return null;
+}
 
 export function extractApiError(error: unknown): { message: string; errors: FieldErrors } {
   if (axios.isAxiosError(error)) {
@@ -223,6 +238,109 @@ export async function fetchAnalytics(): Promise<AnalyticsResponse> {
 export async function fetchNotifications(): Promise<NotificationsResponse> {
   const res = await api.get<NotificationsResponse>('/api/notifications/');
   return res.data;
+}
+
+// Student Portal API
+export async function fetchStudentLandingItems(): Promise<StudentLandingItem[]> {
+  const res = await api.get<{ items: StudentLandingItem[] }>('/api/student/landing-items/');
+  return res.data.items;
+}
+
+export async function fetchStudentDashboard(): Promise<StudentDashboardResponse> {
+  const res = await api.get<StudentDashboardResponse>('/api/student/dashboard/');
+  return res.data;
+}
+
+export interface StudentItemQuery {
+  q?: string;
+  location?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export async function fetchStudentItems(query: StudentItemQuery = {}): Promise<StudentItemsResponse> {
+  const params: Record<string, string | number> = {};
+  if (query.q) params.q = query.q;
+  if (query.location) params.location = query.location;
+  if (typeof query.limit === 'number') params.limit = query.limit;
+  if (typeof query.offset === 'number') params.offset = query.offset;
+
+  const res = await api.get<StudentItemsResponse>('/api/student/items/', { params });
+  return res.data;
+}
+
+export async function fetchStudentItemById(itemId: number | string): Promise<StudentItem> {
+  const res = await api.get<{ item: StudentItem }>(`/api/student/items/${itemId}/`);
+  return res.data.item;
+}
+
+export async function fetchStudentItemClaims(itemId: number | string): Promise<StudentClaim[]> {
+  const res = await api.get<{ claims: StudentClaim[] }>(`/api/student/items/${itemId}/claims/`);
+  return res.data.claims;
+}
+
+export async function submitStudentClaim(
+  itemId: number | string,
+  formData: FormData,
+): Promise<{ claim: StudentClaim; message: string }> {
+  const res = await api.post<{ claim: StudentClaim; message: string }>(
+    `/api/student/items/${itemId}/claims/`,
+    formData,
+  );
+  return res.data;
+}
+
+export async function fetchStudentClaims(): Promise<StudentClaim[]> {
+  const res = await api.get<{ claims: StudentClaim[] }>('/api/student/claims/');
+  return res.data.claims;
+}
+
+export async function withdrawStudentClaim(
+  claimId: number,
+): Promise<{ claim: StudentClaim; message: string }> {
+  const res = await api.post<{ claim: StudentClaim; message: string }>(
+    `/api/student/claims/${claimId}/withdraw/`,
+  );
+  return res.data;
+}
+
+export async function fetchStudentNotifications(): Promise<StudentNotificationsResponse> {
+  const res = await api.get<StudentNotificationsResponse>('/api/student/notifications/');
+  return res.data;
+}
+
+export async function updateStudentNotificationRead(
+  notificationId: number,
+  isRead: boolean,
+): Promise<StudentNotification> {
+  const res = await api.patch<{ notification: StudentNotification }>(
+    `/api/student/notifications/${notificationId}/`,
+    { is_read: isRead },
+  );
+  return res.data.notification;
+}
+
+// Staff Student-Claim Review API
+export async function fetchStaffClaims(status?: string): Promise<StaffClaim[]> {
+  const res = await api.get<{ claims: StaffClaim[] }>('/api/claims/', {
+    params: status ? { status } : undefined,
+  });
+  return res.data.claims;
+}
+
+export async function reviewStaffClaim(
+  claimId: number,
+  status: 'under_review' | 'approved' | 'declined',
+): Promise<{ claim: StudentClaim; message: string }> {
+  const res = await api.post<{ claim: StudentClaim; message: string }>(
+    `/api/claims/${claimId}/review/`,
+    { status },
+  );
+  return res.data;
+}
+
+export function getClaimSlipUrl(claimId: number): string {
+  return `${API_BASE_URL}/claims/${claimId}/slip/`;
 }
 
 export default api;

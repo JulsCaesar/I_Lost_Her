@@ -119,7 +119,7 @@ export function NotificationsPage() {
                 </div>
 
                 <Link
-                  to={`/items/${notif.item_id}`}
+                  to={`/staff/items/${notif.item_id}`}
                   className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-xl border border-blue-200 px-3.5 py-2 text-xs font-semibold text-[#0455e2] hover:bg-blue-50 sm:self-center"
                 >
                   Open Item

@@ -68,7 +68,7 @@ export function AddItemPage() {
     try {
       const result = await createItem(payload);
       showToast(result.message || 'Lost item added successfully.', 'success');
-      navigate(`/items/${result.item.id}`);
+      navigate(`/staff/items/${result.item.id}`);
     } catch (err) {
       const parsed = extractApiError(err);
       setErrorMsg(parsed.message);
@@ -84,7 +84,7 @@ export function AddItemPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link
-            to="/"
+            to="/staff"
             className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0455e2] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />

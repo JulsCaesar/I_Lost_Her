@@ -5,13 +5,21 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { extractApiError } from '../services/api';
 import type { FieldErrors } from '../types';
+import { getDefaultHomeRoute } from '../utils/auth';
 
 export function LoginPage() {
   const { user, login } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: { pathname?: string } })?.from?.pathname || '/';
+  const locationState = location.state as {
+    from?: { pathname?: string; search?: string };
+    promptMessage?: string;
+  } | null;
+  const fromPath = locationState?.from?.pathname
+    ? `${locationState.from.pathname}${locationState.from.search || ''}`
+    : '';
+  const promptMessage = locationState?.promptMessage || '';
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -21,7 +29,8 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   if (user) {
-    return <Navigate to={from} replace />;
+    const target = fromPath && fromPath !== '/' ? fromPath : getDefaultHomeRoute(user);
+    return <Navigate to={target} replace />;
   }
 
   const handleSubmit = async (e: FormEvent) => {
@@ -38,7 +47,8 @@ export function LoginPage() {
     try {
       const signedIn = await login(username.trim(), password);
       showToast(`Welcome back, ${signedIn.full_name}!`, 'success');
-      navigate(from, { replace: true });
+      const target = fromPath && fromPath !== '/' ? fromPath : getDefaultHomeRoute(signedIn);
+      navigate(target, { replace: true });
     } catch (err) {
       const parsed = extractApiError(err);
       setErrorMsg(parsed.message);
@@ -89,6 +99,12 @@ export function LoginPage() {
               Enter your account credentials to continue.
             </p>
           </div>
+
+          {promptMessage && !errorMsg && (
+            <div className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+              {promptMessage}
+            </div>
+          )}
 
           {errorMsg && (
             <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -161,6 +177,11 @@ export function LoginPage() {
             Don&apos;t have an account?{' '}
             <Link to="/register" className="font-semibold text-[#0455e2] hover:underline">
               Create an account
+            </Link>
+          </p>
+          <p className="mt-2 text-center text-xs text-slate-500">
+            <Link to="/" className="font-medium text-slate-600 hover:text-[#0455e2] hover:underline">
+              Back to Public Home
             </Link>
           </p>
         </div>

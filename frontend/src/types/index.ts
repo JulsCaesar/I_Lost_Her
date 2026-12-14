@@ -19,6 +19,83 @@ export interface User {
 
 export type StudentVerificationStatus = 'pending' | 'active' | 'rejected' | 'suspended';
 
+export type ClaimStatus = 'submitted' | 'under_review' | 'approved' | 'declined' | 'withdrawn';
+
+export interface StudentLandingItem {
+  id: number;
+  item_name: string;
+  location_found: string;
+  date_received: string;
+}
+
+export interface StudentItem {
+  id: number;
+  item_name: string;
+  item_description: string;
+  location_found: string;
+  date_received: string;
+}
+
+export interface StudentItemsResponse {
+  items: StudentItem[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface StudentClaim {
+  id: number;
+  item_id: number;
+  item_name: string;
+  status: ClaimStatus;
+  submitted_at: string;
+  updated_at: string;
+  reviewed_at: string | null;
+  date_claimed: string | null;
+  can_withdraw: boolean;
+}
+
+export interface StaffClaimStudentInfo {
+  id: number;
+  username: string;
+  full_name: string;
+  student_id: string | null;
+  department: string | null;
+  year_section: string | null;
+}
+
+export interface StaffClaim extends StudentClaim {
+  student: StaffClaimStudentInfo | null;
+}
+
+export interface StudentNotification {
+  id: number;
+  title: string;
+  message: string;
+  claim_id: number | null;
+  created_at: string;
+  read_at: string | null;
+  is_read: boolean;
+}
+
+export interface StudentNotificationsResponse {
+  notifications: StudentNotification[];
+  unread_count: number;
+}
+
+export interface StudentDashboardSummary {
+  active_claims: number;
+  approved_claims: number;
+  declined_claims: number;
+}
+
+export interface StudentDashboardResponse {
+  summary: StudentDashboardSummary;
+  recent_claims: StudentClaim[];
+  recent_notifications: StudentNotification[];
+  recent_items: StudentItem[];
+}
+
 export type ItemStatus = 'Unclaimed' | 'Claimed';
 
 export interface Item {

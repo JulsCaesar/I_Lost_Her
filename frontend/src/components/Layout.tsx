@@ -48,29 +48,29 @@ export function Layout() {
     try {
       await logout();
       showToast('Signed out successfully.', 'info');
-      navigate('/login');
+      navigate('/');
     } catch {
       showToast('Unable to sign out right now.', 'error');
     }
   };
 
   const navItems = [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/items/new', label: 'Add New Item', icon: PlusCircle },
-    { to: '/claims', label: 'Process Claims', icon: ClipboardCheck },
-    { to: '/analytics', label: 'Reports & Analytics', icon: BarChart3 },
-    { to: '/notifications', label: 'Notifications', icon: Bell, badge: unreadCount },
+    { to: '/staff', label: 'Dashboard', icon: LayoutDashboard, end: true },
+    { to: '/staff/items/new', label: 'Add New Item', icon: PlusCircle },
+    { to: '/staff/claims', label: 'Process Claims', icon: ClipboardCheck },
+    { to: '/staff/analytics', label: 'Reports & Analytics', icon: BarChart3 },
+    { to: '/staff/notifications', label: 'Notifications', icon: Bell, badge: unreadCount },
     ...(user?.is_staff || user?.is_superuser
-      ? [{ to: '/users', label: 'User Management', icon: Users }]
+      ? [{ to: '/staff/users', label: 'User Management', icon: Users }]
       : []),
-    { to: '/profile', label: 'Profile', icon: UserIcon },
-    { to: '/settings', label: 'Settings', icon: Settings },
+    { to: '/staff/profile', label: 'Profile', icon: UserIcon },
+    { to: '/staff/settings', label: 'Settings', icon: Settings },
   ];
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-[#0455e2] text-white">
       <div className="flex items-center gap-3 border-b border-white/15 px-5 py-4">
-        <Link to="/" className="flex items-center gap-3">
+        <Link to="/staff" className="flex items-center gap-3">
           <img
             src="/osas-logo.jpg"
             alt="OSAS Logo"
@@ -192,7 +192,7 @@ export function Layout() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
-              to="/items/new"
+              to="/staff/items/new"
               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#e99620] px-3 py-1.5 text-xs font-semibold whitespace-nowrap text-[#172033] shadow-xs transition hover:bg-[#fcfc03] sm:text-sm"
             >
               <PlusCircle className="h-4 w-4" />
@@ -200,7 +200,7 @@ export function Layout() {
             </Link>
 
             <Link
-              to="/notifications"
+              to="/staff/notifications"
               className="relative rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-100 hover:text-[#0455e2]"
               aria-label="View notifications"
             >
@@ -213,7 +213,7 @@ export function Layout() {
             </Link>
 
             <Link
-              to="/profile"
+              to="/staff/profile"
               className="hidden items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 sm:inline-flex"
             >
               <UserIcon className="h-4 w-4 text-[#0455e2]" />

@@ -303,7 +303,7 @@ export function AnalyticsPage() {
               {recent_activity.map((item) => (
                 <tr key={item.id} className="hover:bg-slate-50">
                   <td className="px-6 py-3 font-semibold text-[#0455e2]">
-                    <Link to={`/items/${item.id}`} className="hover:underline">
+                    <Link to={`/staff/items/${item.id}`} className="hover:underline">
                       {item.item_name}
                     </Link>
                   </td>
